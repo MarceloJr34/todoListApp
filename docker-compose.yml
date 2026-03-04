@@ -1,0 +1,42 @@
+services:
+
+    database:
+        image: postgres:15
+        container_name: todo_database
+        restart: always
+        environment:
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: "@MozambiqueFirst258"
+            POSTGRES_DB: todoapp
+        ports:
+            - "5432:5432"
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+            - ./server/database.sql:/docker-entrypoint-initdb.d/database.sql
+
+    backend:
+        build: ./server
+        container_name: todo_backend
+        restart: always
+        ports:
+            - "5000:5000"
+        environment:
+            DB_USER: postgres
+            DB_PASSWORD: "@MozambiqueFirst258"
+            DB_HOST: database
+            DB_PORT: 5432
+            DB_NAME: todoapp
+        depends_on:
+            - database
+
+    frontend:
+        build: ./client
+        container_name: todo_frontend
+        restart: always
+        ports:
+            - "3000:80"
+        depends_on:
+            - backend
+
+volumes:
+    postgres_data:
